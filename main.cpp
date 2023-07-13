@@ -2,7 +2,7 @@
 #include <fstream>
 #include <map>
 
-#include "sortingAlgorithms.hpp"
+#include "sorting-algorithms.hpp"
 
 std::map<__int64, double> bubble;
 std::map<__int64, double> selection;
