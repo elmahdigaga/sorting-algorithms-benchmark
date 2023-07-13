@@ -1,18 +1,20 @@
 #include <chrono>
 #include <fstream>
 #include <map>
+#include <random>
+#include <ctime>
 
 #include "sorting-algorithms.hpp"
 
-std::map<__int64, double> bubble;
-std::map<__int64, double> selection;
-std::map<__int64, double> insertion;
-std::map<__int64, double> merge;
-std::map<__int64, double> quick;
+std::map<long long, double> bubble;
+std::map<long long, double> selection;
+std::map<long long, double> insertion;
+std::map<long long, double> merge;
+std::map<long long, double> quick;
 
-void fillArray(int arr[], __int64 size);
-void printArray(int arr[], __int64 size);
-void fillFiles(__int64 minSize, __int64 maxSize);
+void fillArray(int arr[], long long size);
+void printArray(int arr[], long long size);
+void fillFiles(long long minSize, long long maxSize);
 void plot();
 
 int main() {
@@ -22,11 +24,11 @@ int main() {
     using std::chrono::milliseconds;
 
     Sort sort;
-    __int64 size = 0, minSize = 0, maxSize = 0;
+    long long size = 0, minSize = 0, maxSize = 0;
     std::cout << "Enter the min size of the array:\n> ";
-    scanf("%lld", &minSize);
+    std::cin >> minSize;
     std::cout << "Enter the max size of the array:\n> ";
-    scanf("%lld", &maxSize);
+    std::cin >> maxSize;
 
     for (size = minSize; size <= maxSize; ++size) {
         int arr[size];
@@ -57,14 +59,14 @@ int main() {
         sort.copy(tmp, arr, size);
 
         t1 = high_resolution_clock::now();
-        sort.merge(arr, 0, size - 1);
+        sort.mergeSort(arr, 0, size - 1);
         t2 = high_resolution_clock::now();
         time = t2 - t1;
         merge[size] = time.count();
         sort.copy(tmp, arr, size);
 
         t1 = high_resolution_clock::now();
-        sort.quick(arr, 0, size - 1);
+        sort.quickSort(arr, 0, size - 1);
         t2 = high_resolution_clock::now();
         time = t2 - t1;
         quick[size] = time.count();
@@ -75,30 +77,30 @@ int main() {
     return 0;
 }
 
-void fillArray(int arr[], __int64 size) {
-    srand((unsigned)time(NULL));
-    for (__int64 i = 0; i < size; i++) {
-        arr[i] = rand();
+void fillArray(int arr[], long long size) {
+    std::default_random_engine generator(static_cast<unsigned>(time(0)));
+    std::uniform_int_distribution<int> distribution(std::numeric_limits<int>::min(), std::numeric_limits<int>::max());
+
+    for (long long i = 0; i < size; i++) {
+        arr[i] = distribution(generator);
     }
 }
 
-void printArray(int arr[], __int64 size) {
-    printf("\n");
-    for (__int64 i = 0; i < size; i++) {
-        printf("%lld\n", arr[i]);
+void printArray(int arr[], long long size) {
+    std::cout << std::endl;
+    for (long long i = 0; i < size; i++) {
+        std::cout << arr[i] << std::endl;
     }
 }
 
-void fillFiles(__int64 minSize, __int64 maxSize) {
-    std::fstream bubbleFile, selectionFile, insertionFile, mergeFile, quickFile;
+void fillFiles(long long minSize, long long maxSize) {
+    std::ofstream bubbleFile("bubbleFile.csv");
+    std::ofstream selectionFile("selectionFile.csv");
+    std::ofstream insertionFile("insertionFile.csv");
+    std::ofstream mergeFile("mergeFile.csv");
+    std::ofstream quickFile("quickFile.csv");
 
-    bubbleFile.open("bubbleFile.csv", std::ios::out);
-    selectionFile.open("selectionFile.csv", std::ios::out);
-    insertionFile.open("insertionFile.csv", std::ios::out);
-    mergeFile.open("mergeFile.csv", std::ios::out);
-    quickFile.open("quickFile.csv", std::ios::out);
-
-    for (__int64 i = minSize; i <= maxSize; ++i) {
+    for (long long i = minSize; i <= maxSize; ++i) {
         bubbleFile << i << ',' << bubble[i] << std::endl;
         selectionFile << i << ',' << selection[i] << std::endl;
         insertionFile << i << ',' << insertion[i] << std::endl;
@@ -114,9 +116,8 @@ void fillFiles(__int64 minSize, __int64 maxSize) {
 }
 
 void plot() {
-    std::fstream Graph;
-    Graph.open("Graph.gp", std::ios::out);
-    Graph << "set datafile separator \",\"\nset grid\nplot \"bubbleFile.csv\" u 1:2 with lines title \"Bubble\", \\\n\"selectionFile.csv\" u 1:2 with lines title \"Selection\", \\\n\"insertionFile.csv\" u 1:2 with lines title \"Insertion\", \\\n\"mergeFile.csv\" u 1:2 with lines title \"Merge\", \\\n\"quickFile.csv\" u 1:2 with lines title \"Quick\"\npause -1";
-    Graph.close();
+    std::ofstream graphFile("Graph.gp");
+    graphFile << "set datafile separator \",\"\nset grid\nplot \"bubbleFile.csv\" u 1:2 with lines title \"Bubble\", \\\n\"selectionFile.csv\" u 1:2 with lines title \"Selection\", \\\n\"insertionFile.csv\" u 1:2 with lines title \"Insertion\", \\\n\"mergeFile.csv\" u 1:2 with lines title \"Merge\", \\\n\"quickFile.csv\" u 1:2 with lines title \"Quick\"\npause -1";
+    graphFile.close();
     system("gnuplot Graph.gp");
 }
